@@ -3,7 +3,7 @@ name: Build Windows installer from uploaded ZIP
 on:
   push:
     branches: [main]
-       paths:
+    paths:
       - 'disksweep.zip'
       - '.github/workflows/main.yml'
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-             - name: Install dependencies
+      - name: Install dependencies
         working-directory: ${{ steps.locate.outputs.project_dir }}
         run: |
           npm pkg set "devDependencies.esbuild=^0.28.2"
