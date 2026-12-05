@@ -1,10 +1,10 @@
-name: Build Windows installer from RAR
+name: Build Windows installer
 
 on:
   push:
     branches: [main]
     paths:
-      - 'disksweep.rar'
+      - 'disksweep-v2.zip'
       - '.github/workflows/main.yml'
   workflow_dispatch:
 
@@ -19,35 +19,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract RAR and locate Tauri app
+      - name: Extract project ZIP and locate Tauri app
         id: locate
         shell: pwsh
         run: |
-          $archive = Join-Path $env:GITHUB_WORKSPACE 'disksweep.rar'
+          $archive = Join-Path $env:GITHUB_WORKSPACE 'disksweep-v2.zip'
           if (-not (Test-Path $archive)) {
-            throw 'disksweep.rar was not found in the repository root.'
+            throw 'disksweep-v2.zip was not found in the repository root.'
           }
-
-          # Locate 7-Zip, install it if the runner does not have it
-          $sevenZip = @(
-            'C:\Program Files\7-Zip\7z.exe',
-            'C:\Program Files (x86)\7-Zip\7z.exe'
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-
-          if (-not $sevenZip) {
-            Write-Host '7-Zip not found - installing via winget...'
-            winget install --id 7zip.7zip -e --accept-source-agreements --accept-package-agreements
-            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-            if (-not (Test-Path $sevenZip)) { throw '7-Zip installation failed.' }
-          }
-          Write-Host "Using 7-Zip: $sevenZip"
 
           $extractDir = Join-Path $env:RUNNER_TEMP 'disksweep-project'
           if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
           New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
 
-          & $sevenZip x $archive "-o$extractDir" -y | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed with exit code $LASTEXITCODE" }
+          Expand-Archive -LiteralPath $archive -DestinationPath $extractDir -Force
+          Write-Host "Extracted $((Get-ChildItem $extractDir -Recurse -File).Count) files"
 
           # Find src-tauri/tauri.conf.json no matter how deep the archive nests it
           $config = Get-ChildItem $extractDir -Filter tauri.conf.json -Recurse -File |
