@@ -1,4 +1,4 @@
-name:       - name: Install dependencies
+name: Build Windows installer from uploaded ZIP
 
 on:
   push:
