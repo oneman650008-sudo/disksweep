@@ -1,4 +1,4 @@
-name: Build Windows installer from uploaded ZIP
+name: Build Windows installer from uploaded RAR
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
         run: |
           $archive = Join-Path $env:GITHUB_WORKSPACE 'disksweep.zip'
           if (-not (Test-Path $archive)) {
-            throw 'disksweep.zip was not found.'
+            throw 'disksweep.rar was not found.'
           }
 
           $extractDir = Join-Path $env:RUNNER_TEMP 'disksweep-project'
@@ -33,7 +33,7 @@ jobs:
             Where-Object { $_.FullName -match '[\\/]src-tauri[\\/]tauri\.conf\.json$' } |
             Select-Object -First 1
           if (-not $config) {
-            throw 'The ZIP must contain src-tauri/tauri.conf.json.'
+            throw 'The RAR must contain src-tauri/tauri.conf.json.'
           }
 
           $projectDir = Split-Path (Split-Path $config.FullName -Parent) -Parent
