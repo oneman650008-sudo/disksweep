@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'disksweep.zip'
+      - 'disksweep.rar'
       - '.github/workflows/main.yml'
   workflow_dispatch:
 
