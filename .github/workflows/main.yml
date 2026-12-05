@@ -80,6 +80,36 @@ jobs:
           }
           Get-ChildItem $iconDir.FullName | Format-Table Name, Length
 
+      - name: Point tauri.conf.json at the icons
+        shell: pwsh
+        run: |
+          $config = Get-ChildItem (Join-Path $env:RUNNER_TEMP 'disksweep-project') -Filter tauri.conf.json -Recurse -File |
+            Where-Object { $_.FullName -match '[\\/]src-tauri[\\/]tauri\.conf\.json$' } |
+            Select-Object -First 1
+          if (-not $config) { throw 'tauri.conf.json not found' }
+
+          $iconDir = Join-Path (Split-Path $config.FullName -Parent) 'icons'
+          foreach ($f in @('icon.ico','32x32.png','128x128.png','256x256.png','icon.png')) {
+            if (-not (Test-Path (Join-Path $iconDir $f))) { throw "Expected icon missing: $f" }
+          }
+
+          $json = Get-Content $config.FullName -Raw | ConvertFrom-Json
+          if (-not $json.bundle) {
+            $json | Add-Member -NotePropertyName bundle -NotePropertyValue (New-Object PSObject)
+          }
+          $icons = @(
+            'icons/32x32.png',
+            'icons/128x128.png',
+            'icons/256x256.png',
+            'icons/icon.ico',
+            'icons/icon.png'
+          )
+          $json.bundle | Add-Member -NotePropertyName icon -NotePropertyValue $icons -Force
+          $json | ConvertTo-Json -Depth 20 | Set-Content $config.FullName -Encoding UTF8
+
+          Write-Host '--- patched tauri.conf.json ---'
+          Get-Content $config.FullName -Raw
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
